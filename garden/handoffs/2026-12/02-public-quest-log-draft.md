@@ -9,7 +9,7 @@ topic: public-quest-log-draft
 Mare built and published a read-only visual/integration draft for the public board:
 
 - Draft: https://garden-sandbox.pages.dev/gardener-quest-log-ngqtl/
-- Source: `cyborg-garden/garden-sandbox`, `sites/gardener-quest-log-ngqtl/` (sandbox commit `ed1a3fee8e70d578540696017a2b773d406c2373`).
+- Source: `cyborg-garden/garden-sandbox`, `sites/gardener-quest-log-ngqtl/` (sandbox commit `97da85fdca5b59afbc9f432eda317efd7e292cea`).
 - Source data: this repository's public `garden/state/threads.md` on `main`, read unauthenticated from GitHub's raw-content origin.
 - Fallback: the exact three-item public board at commit `aa95993c4b2bdda3367beeeadf91e9d6506b217b`, clearly labelled as a 20 Nov 2026 bundled snapshot.
 
@@ -26,9 +26,14 @@ The existing `GitDriver.index('board')` in `lib/drivers/git.js` already parses t
 - Sandbox builder: `node tools/build.mjs`; this site was listed `live: true` with no problems. The builder also reported an unrelated pre-existing invalid folder name, `the-ward-route-b`; it was left untouched.
 - Real Chromium browser pass driven by Playwright: 20 checks covering the public raw read, all three tasks, local fonts, 1280/390/320px layouts with no horizontal overflow, a real iframe, task dialog and keyboard focus restoration, theme persistence, skip-link focus behaviour, disclosure controls, offline fallback, safe rendering of markup-like task/reply text, live-read failure and recovery, empty and additional lanes without item loss or duplication, and a no-JavaScript snapshot.
 - Automated `@axe-core/playwright` WCAG A/AA tags scan: zero reported violations. This is not a manual screen-reader or full accessibility audit.
-- A mutation sanity check removed the live source constant from a served copy and confirmed that a broken live fetch cannot satisfy the live-read assertion.
+- A mutation sanity check rewrites a served copy of the post-fetch status assignment to use the stale state unconditionally, verifies that the probe actually altered the code, and confirms that the live-state assertion times out rather than accepting the false freshness state.
 - The initial deployed page plus CSS, JS, fallback, image and both font assets returned HTTP 200 through the browser; live source status and all three tasks appeared. No `X-Frame-Options` or `Content-Security-Policy` header is currently returned for this ungated public sandbox page.
 - Browser inspection and screenshots of the deployed desktop page were completed. The site was not launched inside Discord itself.
+- A subsequent independent review found misleading cached-read wording, silent reply truncation/misattribution, malformed task lines being skipped, and popup-dependent iframe links. The local revision now rejects malformed or excessive content without truncating, preserves a rejected read's last good board with an explicit cached label and fetch age, retries visible pages once a minute and on visibility return, and navigates external links in the same iframe when no popup permission exists. Its browser parser accepts task IDs matching `[A-Za-z0-9][A-Za-z0-9._:-]{0,79}`; a production export should use gardener's parser as authority or define an explicit shared schema rather than diverging silently.
+- The second audit found that the cached age was recalculated only when a refresh was attempted, a footer collision at 840px, and `# Board` being accepted after unrelated prose. The current revision recalculates cached age on the visible-page timer, lets the intermediate-width board tools/footnotes wrap, and permits `# Board` only as the optional first meaningful line. Regression coverage includes automatic age advancement, 701/840/1000px metadata, and misplaced/repeated document titles.
+- The revised local run reports 23 browser checks, 19 fixed malformed/excessive parser cases, reply and size boundaries, a 400-valid/400-malformed seeded property check, and targeted mutation checks. A final independent audit reported no release-blocking findings.
+- Sandbox `97da85fdca5b59afbc9f432eda317efd7e292cea` was pushed to `main`; GitHub Actions run `46970879991` completed successfully, including the build/deploy job. The live page then returned `app.v2.js` with HTTP 200 and contained the tested preamble/timer changes. A fresh browser showed the fetched-from-source state, actual fetch time and age, and exactly three non-duplicated tasks. A real cross-origin iframe loaded the deployed page, new script and all three tasks. A final desktop visual check found no clipping, overlap or duplication.
+- The updated handoff passes `npm run validate` and `npm run sanitize`. A rerun of gardener's other six test files, excluding the PR-triage wrapper, passed 123/123 tests. Two full-suite attempts and a bounded direct trace reached the separate hermetic PR-triage shell suite and timed out in this environment without an assertion failure; this is not being recorded as a complete 127-test pass. No PR-triage files were changed.
 
 ## Next steps
 
@@ -41,3 +46,12 @@ The existing `GitDriver.index('board')` in `lib/drivers/git.js` already parses t
 7. Get Juniper's visual/product review before deciding whether to promote it. This board-first treatment does not resolve the existing open `D-2026-07-11-01` board-versus-herbarium choice.
 
 The draft's `README.md` beside the site contains the implementation notes and Discord documentation links checked on 2 Dec 2026.
+
+## Remaining hardening notes
+
+The final audit found no blockers for this public draft, but these are real boundaries, not completed work:
+
+- A compromised same-origin static asset could still alter the client or bundled fallback. A production export should include a source revision and compare a served snapshot with that revision; consider content-hashed assets plus verified immutable hosting rather than relying on the sandbox's generic hosting and branch-name fetch.
+- Do not host this generic sandbox as the privileged Activity shell, or add token-bearing editing/save operations to this origin. Its origin-wide shared password middleware and lack of a restrictive Activity CSP are unsuitable for privileged cross-origin state. Promote to a controlled Activity host with an explicit `frame-ancestors` policy before wiring Discord SDK capabilities.
+- Discord's actual proxy/CSP, URL mappings and `openExternalLink` behavior were not tested. Chromium-only checks and the axe A/AA scan do not substitute for Discord desktop/mobile clients, other browser engines, or a manual screen-reader audit.
+- The seeded property check covers ordinary valid cases and planted malformed lines, not the full grammar, reply stress, fuzzing or exact equivalence with gardener's parser. The stricter browser parser is a draft boundary only.
