@@ -9,7 +9,7 @@ topic: public-quest-log-draft
 Mare built and published a read-only visual/integration draft for the public board:
 
 - Draft: https://garden-sandbox.pages.dev/gardener-quest-log-ngqtl/
-- Source: `cyborg-garden/garden-sandbox`, `sites/gardener-quest-log-ngqtl/` (sandbox commit `a3a4de158c643d11e60a1fccdd6c39ede4499c72`).
+- Source: `cyborg-garden/garden-sandbox`, `sites/gardener-quest-log-ngqtl/` (sandbox commit `ed1a3fee8e70d578540696017a2b773d406c2373`).
 - Source data: this repository's public `garden/state/threads.md` on `main`, read unauthenticated from GitHub's raw-content origin.
 - Fallback: the exact three-item public board at commit `aa95993c4b2bdda3367beeeadf91e9d6506b217b`, clearly labelled as a 20 Nov 2026 bundled snapshot.
 
@@ -24,10 +24,10 @@ The existing `GitDriver.index('board')` in `lib/drivers/git.js` already parses t
 ## Verification actually run
 
 - Sandbox builder: `node tools/build.mjs`; this site was listed `live: true` with no problems. The builder also reported an unrelated pre-existing invalid folder name, `the-ward-route-b`; it was left untouched.
-- Real Chromium browser pass driven by Playwright: 19 checks covering the public raw read, all three tasks, local fonts, 1280/390/320px layouts with no horizontal overflow, a real iframe, task dialog and keyboard focus restoration, theme persistence, skip-link focus behaviour, disclosure controls, offline fallback, safe rendering of markup-like task/reply text, live-read failure and recovery, and a no-JavaScript snapshot.
+- Real Chromium browser pass driven by Playwright: 20 checks covering the public raw read, all three tasks, local fonts, 1280/390/320px layouts with no horizontal overflow, a real iframe, task dialog and keyboard focus restoration, theme persistence, skip-link focus behaviour, disclosure controls, offline fallback, safe rendering of markup-like task/reply text, live-read failure and recovery, empty and additional lanes without item loss or duplication, and a no-JavaScript snapshot.
 - Automated `@axe-core/playwright` WCAG A/AA tags scan: zero reported violations. This is not a manual screen-reader or full accessibility audit.
 - A mutation sanity check removed the live source constant from a served copy and confirmed that a broken live fetch cannot satisfy the live-read assertion.
-- Deployed page plus CSS, JS, fallback, image and both font assets returned HTTP 200 through the browser; live source status and all three tasks appeared. No `X-Frame-Options` or `Content-Security-Policy` header is currently returned for this ungated public sandbox page.
+- The initial deployed page plus CSS, JS, fallback, image and both font assets returned HTTP 200 through the browser; live source status and all three tasks appeared. No `X-Frame-Options` or `Content-Security-Policy` header is currently returned for this ungated public sandbox page.
 - Browser inspection and screenshots of the deployed desktop page were completed. The site was not launched inside Discord itself.
 
 ## Next steps
