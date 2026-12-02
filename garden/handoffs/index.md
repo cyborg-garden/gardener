@@ -1,1 +1,2 @@
+- 2026-12-02 · public-quest-log-draft · published and tested a read-only public-board iframe draft; Discord Activity integration remains for review
 - 2026-07-11 · example-handoff · scaffolded the repo and example content
